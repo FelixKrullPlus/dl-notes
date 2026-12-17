@@ -14,7 +14,7 @@ with open("history.json") as f:
 # 列表推导式：从每一轮的字典里取出同一个键，得到一串数
 epochs = [h["epoch"] for h in history]
 train_acc = [h["train_acc"] for h in history]
-test_acc = [h["test_acc"] for h in history]  # TODO：照着上一行，取出每一轮的测试集准确率
+test_acc = [h["test_acc"] for h in history]
 
 # fig 是整张图，ax 是里面的坐标区，画线、写字都在 ax 上
 fig, ax = plt.subplots(figsize=(8, 4.8), facecolor="#ffffff")

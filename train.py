@@ -1,4 +1,5 @@
 """在 CIFAR-10 上训练 model.py 里的网络，并记录每一轮的准确率。"""
+import argparse
 import json
 
 import torch
@@ -34,14 +35,32 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device):
         optimizer.step()
 
 
+def build_augment():
+    """数据增强：每次取图时随机改一改，只用在训练集上。"""
+    return transforms.Compose([  # Compose：把几个处理按顺序串起来
+        # TODO：在 ToTensor 前面加两步：随机左右翻转、随机平移
+        transforms.ToTensor(),
+    ])
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--augment", action="store_true", help="训练时使用数据增强")
+    parser.add_argument("--epochs", type=int, default=EPOCHS, help="训练几轮")
+    args = parser.parse_args()
+
     torch.manual_seed(42)
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     to_tensor = transforms.ToTensor()
     train_set = datasets.CIFAR10("data", train=True, transform=to_tensor)
     test_set = datasets.CIFAR10("data", train=False, transform=to_tensor)
-    train_loader = DataLoader(train_set, batch_size=BATCH_SIZE, shuffle=True)
+    # 练习用的图可以增强；考试（算准确率）一律用原图，这样才能公平比较
+    practice_set = train_set
+    if args.augment:
+        practice_set = datasets.CIFAR10("data", train=True, transform=build_augment())
+    practice_loader = DataLoader(practice_set, batch_size=BATCH_SIZE, shuffle=True)
+    train_loader = DataLoader(train_set, batch_size=BATCH_SIZE)
     test_loader = DataLoader(test_set, batch_size=BATCH_SIZE)
 
     model = build_model().to(device)
@@ -49,14 +68,15 @@ def main():
     optimizer = torch.optim.SGD(model.parameters(), lr=LR)
 
     history = []  # 每一轮记一条，之后用来画曲线
-    for epoch in range(1, EPOCHS + 1):
-        train_one_epoch(model, train_loader, loss_fn, optimizer, device)
+    for epoch in range(1, args.epochs + 1):
+        train_one_epoch(model, practice_loader, loss_fn, optimizer, device)
         train_acc = accuracy(model, train_loader, device)
         test_acc = accuracy(model, test_loader, device)
         history.append({"epoch": epoch, "train_acc": train_acc, "test_acc": test_acc})
         print(f"第 {epoch} 轮: 训练集={train_acc:.3f}, 测试集={test_acc:.3f}", flush=True)
 
-    with open("history.json", "w") as f:
+    name = "history_aug.json" if args.augment else "history.json"
+    with open(name, "w") as f:
         json.dump(history, f, indent=2)
 
 
