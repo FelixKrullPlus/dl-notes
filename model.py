@@ -5,10 +5,9 @@ from torch import nn
 
 def build_model():
     """创建网络：两组（卷积 → ReLU → 池化），最后接 Linear 打分。"""
-    # TODO：把三个 None 换成正确的数
-    in_channels = 3  # 输入图片有几个通道？
-    flat =4096          # Flatten 以后一共多少个数？
-    num_classes = None  # 一共要给几个类别打分？
+    in_channels = 3     # 彩色图有 3 个通道
+    flat = 64 * 8 * 8    # 64 张 8×8 的小图
+    num_classes = 10    # 一共给 10 个类别打分
 
     return nn.Sequential(
         nn.Conv2d(in_channels, 32, kernel_size=3, padding=1),
@@ -20,7 +19,7 @@ def build_model():
         nn.Flatten(),
         nn.Linear(flat, 128),
         nn.ReLU(),
-        nn.Linear(128, 10),
+        nn.Linear(128, num_classes),
     )
 
 
