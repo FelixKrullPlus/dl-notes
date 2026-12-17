@@ -26,8 +26,12 @@ def accuracy(model, loader, device):
 def train_one_epoch(model, loader, loss_fn, optimizer, device):
     """用 loader 里的全部数据训练一轮。"""
     for xb, yb in loader:
-        # TODO：先把这一批搬到 device，再写训练五行
-        pass  # 占位，写好后删掉
+        xb,yb = xb.to(device) , yb.to(device)
+        y_hat = model(xb)
+        loss = loss_fn(y_hat, yb)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
 
 
 def main():
