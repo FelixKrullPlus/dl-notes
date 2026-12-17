@@ -54,8 +54,8 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     to_tensor = transforms.ToTensor()
-    train_set = datasets.CIFAR10("data", train=True, transform=to_tensor)
-    test_set = datasets.CIFAR10("data", train=False, transform=to_tensor)
+    train_set = datasets.CIFAR10("data", train=True, transform=to_tensor, download=True)
+    test_set = datasets.CIFAR10("data", train=False, transform=to_tensor, download=True)
     # 练习用的图可以增强；考试（算准确率）一律用原图，这样才能公平比较
     practice_set = train_set
     if args.augment:
