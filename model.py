@@ -6,8 +6,8 @@ from torch import nn
 def build_model():
     """创建网络：两组（卷积 → ReLU → 池化），最后接 Linear 打分。"""
     # TODO：把三个 None 换成正确的数
-    in_channels = None  # 输入图片有几个通道？
-    flat = None         # Flatten 以后一共多少个数？
+    in_channels = 3  # 输入图片有几个通道？
+    flat =4096          # Flatten 以后一共多少个数？
     num_classes = None  # 一共要给几个类别打分？
 
     return nn.Sequential(
@@ -20,7 +20,7 @@ def build_model():
         nn.Flatten(),
         nn.Linear(flat, 128),
         nn.ReLU(),
-        nn.Linear(128, num_classes),
+        nn.Linear(128, 10),
     )
 
 
