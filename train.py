@@ -38,7 +38,8 @@ def train_one_epoch(model, loader, loss_fn, optimizer, device):
 def build_augment():
     """数据增强：每次取图时随机改一改，只用在训练集上。"""
     return transforms.Compose([  # Compose：把几个处理按顺序串起来
-        # TODO：在 ToTensor 前面加两步：随机左右翻转、随机平移
+        transforms.RandomHorizontalFlip(),
+        transforms.RandomCrop(32, padding=4),
         transforms.ToTensor(),
     ])
 
